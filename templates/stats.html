@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>BMI 통계</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>BMI 통계</h1>
+
+        <nav class="nav-menu">
+            <a href="/">계산하기</a>
+            <a href="/history">이력 보기</a>
+            <a href="/stats" class="active">통계 보기</a>
+        </nav>
+
+        <div class="stats-box">
+            <p>기록 수: <strong>{{ summary.count }}</strong></p>
+            <p>평균 BMI: <strong>{{ summary.average_bmi }}</strong></p>
+            <p>최고 BMI: <strong>{{ summary.max_bmi }}</strong></p>
+            <p>최저 BMI: <strong>{{ summary.min_bmi }}</strong></p>
+        </div>
+
+        <h2>BMI 변화</h2>
+        <canvas id="bmiChart"></canvas>
+
+        <h2>키 구간별 평균 BMI</h2>
+        <canvas id="heightGroupChart"></canvas>
+
+        <h2>BMI 판정 비율</h2>
+        <canvas id="categoryChart"></canvas>
+
+    </div>
+
+    <script>
+        const labels = {{ chart_data.labels | tojson }};
+        const bmiValues = {{ chart_data.bmi_values | tojson }};
+
+        new Chart(document.getElementById('bmiChart'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'BMI 변화',
+                    data: bmiValues,
+                    borderWidth: 2,
+                    tension: 0.3
+                }]
+            }
+        });
+
+        const heightGroupLabels = {{ height_group_data.labels | tojson }};
+        const heightGroupValues = {{ height_group_data["values"] | tojson }};
+
+        new Chart(document.getElementById('heightGroupChart'), {
+            type: 'bar',
+            data: {
+                labels: heightGroupLabels,
+                datasets: [{
+                    label: '키 구간별 평균 BMI',
+                    data: heightGroupValues,
+                    borderWidth: 1
+                }]
+            }
+        });
+
+        const categoryLabels = {{ category_data.labels | tojson }};
+        const categoryValues = {{ category_data["values"] | tojson }};
+
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'doughnut',
+            data: {
+                labels: categoryLabels,
+                datasets: [{
+                    label: 'BMI 판정 수',
+                    data: categoryValues
+                }]
+            }
+        });
+    </script>
+</body>
+</html>
